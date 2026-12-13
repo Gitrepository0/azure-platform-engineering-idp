@@ -1,0 +1,37 @@
+name: IDP Self-Service Provisioning
+
+on:
+  workflow_dispatch:
+    inputs:
+      workload_name:
+        required: true
+        type: string
+      environment:
+        required: true
+        type: choice
+        options: [dev, uat, prod]
+      cost_center:
+        required: true
+        type: string
+      action:
+        required: true
+        type: choice
+        options: [apply, destroy]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform Init & ${{ inputs.action }}
+        working-directory: modules/subscription-vending
+        run: |
+          terraform init -backend=false
+          terraform validate
+          echo "Validated ${{ inputs.workload_name }} for ${{ inputs.environment }} (CC: ${{ inputs.cost_center }})"

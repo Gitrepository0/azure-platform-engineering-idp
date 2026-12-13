@@ -1,0 +1,24 @@
+{
+  "properties": {
+    "displayName": "Require FinOps Mandatory Tags on Resource Groups",
+    "policyType": "Custom",
+    "mode": "All",
+    "description": "Denies resource group creation if cost-center or environment tags are missing.",
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.Resources/subscriptions/resourceGroups" },
+          {
+            "anyOf": [
+              { "field": "tags['cost-center']", "exists": "false" },
+              { "field": "tags['environment']", "exists": "false" }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "deny"
+      }
+    }
+  }
+}
